@@ -1,0 +1,49 @@
+[package]
+name = "protego-pvm-risk-engine"
+version = "1.0.0"
+edition = "2021"
+description = "Protego PVM Security Coprocessor - compiles to PolkaVM bytecode for on-chain risk evaluation"
+
+# Two build profiles:
+#   1. `--features pvm`     → no_std RISC-V binary for PolkaVM deployment
+#   2. default              → std HTTP service for local dev / off-chain orchestration
+
+[lib]
+name = "protego_pvm"
+crate-type = ["cdylib", "rlib"]   # cdylib for PVM shared object, rlib for tests
+path = "src/lib.rs"
+
+[[bin]]
+name = "protego-pvm-server"
+path = "src/server.rs"
+required-features = ["server"]
+
+[features]
+default = ["server"]
+# Enable this for PolkaVM compilation target
+pvm = []
+server = ["dep:actix-web", "dep:tokio", "dep:env_logger", "dep:log", "dep:serde_json"]
+
+[dependencies]
+# Always present (no_std-compatible)
+serde = { version = "1", default-features = false, features = ["derive"] }
+hex = { version = "0.4", default-features = false, features = ["alloc"] }
+
+# Only in server/std mode
+actix-web  = { version = "4", optional = true }
+tokio      = { version = "1", features = ["full"], optional = true }
+serde_json = { version = "1", optional = true }
+log        = { version = "0.4", optional = true }
+env_logger = { version = "0.11", optional = true }
+
+[profile.release]
+opt-level = "z"      # Minimise binary size for PVM
+lto = true
+codegen-units = 1
+panic = "abort"      # Required for no_std
+
+[profile.pvm]
+inherits = "release"
+# PolkaVM target: riscv32emac-unknown-none-elf
+# Build command:
+#   cargo build --profile pvm --features pvm --target riscv32emac-unknown-none-elf

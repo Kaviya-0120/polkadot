@@ -1,0 +1,15 @@
+{
+  "name": "protego-xcm-monitor",
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "dotenv":     "^16.4.5",
+    "node-fetch": "^3.3.2"
+  },
+  "optionalDependencies": {
+    "@polkadot/api": "^12.4.2"
+  }
+}
